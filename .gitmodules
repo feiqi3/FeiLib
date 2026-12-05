@@ -1,0 +1,25 @@
+[submodule "3rd/spdlog"]
+	path = 3rd/spdlog
+	url = https://github.com/gabime/spdlog.git
+[submodule "3rd/reflect"]
+	path = 3rd/reflect
+	url = https://github.com/qlibs/reflect.git
+[submodule "3rd/json"]
+	path = 3rd/json
+	url = https://github.com/nlohmann/json.git
+[submodule "3rd/inja"]
+	path = 3rd/inja
+	url = https://github.com/pantor/inja.git
+[submodule "3rd/re2"]
+	path = 3rd/re2
+	url = https://github.com/google/re2.git
+[submodule "3rd/absl"]
+	path = 3rd/absl
+	url = https://github.com/abseil/abseil-cpp.git
+[submodule "3rd/oneTBB"]
+	path = 3rd/oneTBB
+	url = https://github.com/feiqi3/oneTBB.git
+	tag = v2021.13.0
+[submodule "3rd/nghttp2"]
+	path = 3rd/nghttp2
+	url = https://github.com/feiqi3/nghttp2.git

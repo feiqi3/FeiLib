@@ -1,0 +1,18 @@
+project(HttpServerTest)
+
+set (projectname_server ${PROJECT_NAME}_server)
+
+add_executable(${projectname_server} HttpServerTest.cpp)
+set_target_properties(${projectname_server} PROPERTIES FOLDER "Tests")
+
+
+target_include_directories(${projectname_server} PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
+
+target_link_libraries(${projectname_server} PUBLIC FeiLib)
+
+add_custom_command(TARGET ${projectname_server} POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E copy
+        $<TARGET_FILE:FeiLib>
+        $<TARGET_FILE_DIR:${projectname_server}>
+    COMMENT "Copying Dependency"
+)

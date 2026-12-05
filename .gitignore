@@ -1,0 +1,10 @@
+/build*/
+/out/
+/dist/
+/3rd/FeiLib/
+/.cache/
+/.idea/
+/.vscode/
+*.log
+__pycache__/
+*.py[cod]

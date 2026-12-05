@@ -1,8 +1,14 @@
 # Set minimum required CMake version
-cmake_minimum_required(VERSION 3.10)
+cmake_minimum_required(VERSION 3.16)
 
 # Set project name and version
-project(FeiLib VERSION 1.0  LANGUAGES CXX)
+project(FeiLib VERSION 1.0 LANGUAGES C CXX)
+
+set(FEILIB_TOP_LEVEL OFF)
+if(CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
+    set(FEILIB_TOP_LEVEL ON)
+endif()
+option(FEILIB_BUILD_TESTS "Build FeiLib tests and examples" ${FEILIB_TOP_LEVEL})
 
 # Specify C++ standard
 set(CMAKE_CXX_STANDARD 20)
@@ -22,6 +28,11 @@ file(GLOB_RECURSE HEADERS "include/*.h")
 
 # Create library
 add_library(${PROJECT_NAME} SHARED ${SOURCES} ${HEADERS})
+add_library(FeiLib::FeiLib ALIAS FeiLib)
+target_compile_features(FeiLib PUBLIC cxx_std_20)
+target_compile_definitions(FeiLib PUBLIC
+    $<$<CONFIG:Debug>:FEI_DEBUG>
+    $<$<NOT:$<CONFIG:Debug>>:FEI_RELEASE>)
 target_compile_definitions(${PROJECT_NAME} PUBLIC FEILIB_ENABLE_PROFILING=$<BOOL:${FEILIB_ENABLE_PROFILING}>)
 if(FEILIB_ENABLE_SCRIPT)
     enable_language(C)
@@ -82,7 +93,7 @@ get_target_property(tbb_target TBB::tbb ALIASED_TARGET)
 set_target_properties(${tbb_target} PROPERTIES FOLDER "3rd")
 
 find_package(OpenSSL REQUIRED)
-target_link_libraries(${PROJECT_NAME} PRIVATE OpenSSL::SSL OpenSSL::Crypto)
+target_link_libraries(${PROJECT_NAME} PUBLIC OpenSSL::SSL OpenSSL::Crypto)
 target_include_directories(${PROJECT_NAME} PRIVATE ${OPENSSL_INCLUDE_DIR})
 
 add_custom_target(genexdebug COMMAND ${CMAKE_COMMAND} -E echo " $<TARGET_FILE:TBB::tbb>")
@@ -174,48 +185,9 @@ set_target_properties(${PROJECT_NAME} PROPERTIES
     RELEASE_POSTFIX ""
 )
 
-# Copy library files to 3rd party directory
-# Copy files after build
-add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
-
-# Create necessary directories if they don't exist
-    COMMAND ${CMAKE_COMMAND} -E make_directory
-    ${CMAKE_SOURCE_DIR}/3rd/${PROJECT_NAME}
-    COMMAND ${CMAKE_COMMAND} -E make_directory
-    ${CMAKE_SOURCE_DIR}/3rd/${PROJECT_NAME}/bin
-    COMMAND ${CMAKE_COMMAND} -E make_directory
-    ${CMAKE_SOURCE_DIR}/3rd/${PROJECT_NAME}/bin/Debug
-    COMMAND ${CMAKE_COMMAND} -E make_directory
-    ${CMAKE_SOURCE_DIR}/3rd/${PROJECT_NAME}/bin/Release
-    COMMAND ${CMAKE_COMMAND} -E make_directory
-    ${CMAKE_SOURCE_DIR}/3rd/${PROJECT_NAME}/lib/Debug
-    COMMAND ${CMAKE_COMMAND} -E make_directory
-    ${CMAKE_SOURCE_DIR}/3rd/${PROJECT_NAME}/lib/Release
-    COMMAND ${CMAKE_COMMAND} -E make_directory
-    ${CMAKE_SOURCE_DIR}/3rd/${PROJECT_NAME}/include/${PROJECT_NAME}
-
-    # Copy DLL files
-    COMMAND ${CMAKE_COMMAND} -E copy_if_different
-        $<TARGET_FILE:${PROJECT_NAME}>
-        ${CMAKE_SOURCE_DIR}/3rd/${PROJECT_NAME}/bin/$<CONFIG>/
-
-    # Copy dependency DLLs to distribution
-    COMMAND ${CMAKE_COMMAND} -E copy_if_different
-        $<TARGET_FILE:${tbb_target}>
-        ${CMAKE_SOURCE_DIR}/3rd/${PROJECT_NAME}/bin/$<CONFIG>/
-    COMMAND ${CMAKE_COMMAND} -E copy_if_different
-        $<TARGET_FILE:nghttp2>
-        ${CMAKE_SOURCE_DIR}/3rd/${PROJECT_NAME}/bin/$<CONFIG>/
-
-    # Copy LIB files
-    COMMAND ${CMAKE_COMMAND} -E copy_if_different
-        $<TARGET_LINKER_FILE:${PROJECT_NAME}>
-        ${CMAKE_SOURCE_DIR}/3rd/${PROJECT_NAME}/lib/$<CONFIG>/
-
-    # Copy header files
-    COMMAND ${CMAKE_COMMAND} -E copy_directory
-        ${CMAKE_CURRENT_SOURCE_DIR}/include
-        ${CMAKE_SOURCE_DIR}/3rd/${PROJECT_NAME}/include/${PROJECT_NAME}
-    COMMAND echo Copy FeiLib libs,headers and dlls.
-)
-
+# Consumers use target_link_libraries(... PRIVATE FeiLib::FeiLib).
+# Build products stay in the build tree.
+if(FEILIB_BUILD_TESTS)
+    enable_testing()
+    add_subdirectory(Tests)
+endif()

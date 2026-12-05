@@ -1,0 +1,7 @@
+add_subdirectory(SimpleEchoServer)
+add_subdirectory(HttpTest)
+add_subdirectory(HttpServerTest)
+add_subdirectory(HttpPathMatcherTest)
+add_subdirectory(EventLoopRegression)
+add_subdirectory(AsyncTest)
+add_subdirectory(ProfilingTest)
