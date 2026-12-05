@@ -9,7 +9,7 @@ independently; BlogServer consumes a pinned version as a Git submodule.
 ```bash
 git clone --recurse-submodules https://github.com/feiqi3/FeiLib.git
 cd FeiLib
-cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DFEILIB_ENABLE_SCRIPT=ON
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build --config Release --parallel 2
 ctest --test-dir build -C Release --output-on-failure
 ```
@@ -18,6 +18,9 @@ Requires CMake 3.16+, a C++20 compiler and OpenSSL development files. The tests
 also require Python 3 and the `openssl` command. Use
 `-DFEILIB_BUILD_TESTS=OFF` to build only the library. QuickJS is disabled by
 default; `FEILIB_ENABLE_PROFILING` defaults to `ON`.
+
+Enable QuickJS on Linux with `-DFEILIB_ENABLE_SCRIPT=ON`. Its current vendored
+sources require POSIX headers and do not build with Windows clang-cl.
 
 For an existing checkout, initialize the exact dependency versions with
 `git submodule update --init --recursive`. Third-party licenses remain in their
