@@ -19,8 +19,14 @@ also require Python 3 and the `openssl` command. Use
 `-DFEILIB_BUILD_TESTS=OFF` to build only the library. QuickJS is disabled by
 default; `FEILIB_ENABLE_PROFILING` defaults to `ON`.
 
-Enable QuickJS on Linux with `-DFEILIB_ENABLE_SCRIPT=ON`. Its current vendored
-sources require POSIX headers and do not build with Windows clang-cl.
+Linux and Windows are supported. The maintainer has confirmed Visual Studio
+builds, including BlogServer's GitHub-hosted Windows CI environment. Specific
+Visual Studio versions have not been pinned.
+
+Enable optional QuickJS scripting with `-DFEILIB_ENABLE_SCRIPT=ON`. The split's
+scripting-enabled builds were validated on Linux. BlogServer's existing Windows
+CI leaves that option disabled by default; scripting-enabled Windows builds
+require separate validation.
 
 For an existing checkout, initialize the exact dependency versions with
 `git submodule update --init --recursive`. Third-party licenses remain in their
