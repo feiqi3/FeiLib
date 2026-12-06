@@ -30,6 +30,9 @@ file(GLOB_RECURSE HEADERS "include/*.h")
 add_library(${PROJECT_NAME} SHARED ${SOURCES} ${HEADERS})
 add_library(FeiLib::FeiLib ALIAS FeiLib)
 target_compile_features(FeiLib PUBLIC cxx_std_20)
+if(WIN32)
+    target_compile_definitions(FeiLib PUBLIC NOMINMAX WIN32_LEAN_AND_MEAN)
+endif()
 target_compile_definitions(FeiLib PUBLIC
     $<$<CONFIG:Debug>:FEI_DEBUG>
     $<$<NOT:$<CONFIG:Debug>>:FEI_RELEASE>)
@@ -131,7 +134,7 @@ if(WIN32)
     target_link_libraries(${PROJECT_NAME} PRIVATE ws2_32)
     # stupid msvc
     target_compile_definitions(${PROJECT_NAME} PRIVATE
-    _CRT_SECURE_NO_WARNINGS NOMINMAX
+    _CRT_SECURE_NO_WARNINGS
 )
 endif()
 
@@ -187,6 +190,9 @@ set_target_properties(${PROJECT_NAME} PROPERTIES
 
 # Consumers use target_link_libraries(... PRIVATE FeiLib::FeiLib).
 # Build products stay in the build tree.
+if(WIN32)
+    add_compile_definitions(NOMINMAX WIN32_LEAN_AND_MEAN)
+endif()
 if(FEILIB_BUILD_TESTS)
     enable_testing()
     add_subdirectory(Tests)

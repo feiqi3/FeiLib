@@ -52,6 +52,8 @@ Logger::Logger(const LoggerConfig &config)
 
 Logger::~Logger() {
   mDp->mFileLogger->flush();
+  spdlog::drop(mDp->mConsoleLogger->name());
+  spdlog::drop(mDp->mFileLogger->name());
   delete mDp;
 }
 

@@ -45,6 +45,8 @@ target_link_libraries(my_app PRIVATE FeiLib::FeiLib)
 Public include paths and dependencies are supplied by the target. For example,
 include `"FSocket.h"` or `"Http/FHttpServer.h"`. Build artifacts stay in the
 build directory; no copy into the application's source tree is required.
+On Windows, the target also supplies `NOMINMAX` and `WIN32_LEAN_AND_MEAN` to
+consumers through its public CMake compile definitions.
 Library tests are off by default when included in another project; set
 `FEILIB_BUILD_TESTS=ON` and enable testing in the parent to include them.
 
