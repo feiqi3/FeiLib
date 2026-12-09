@@ -28,8 +28,9 @@ scripting-enabled builds were validated on Linux. BlogServer's existing Windows
 CI leaves that option disabled by default; scripting-enabled Windows builds
 require separate validation.
 
-This repository's CI builds Linux with scripting both enabled and disabled, and
-builds Windows with the default Visual Studio generator and scripting disabled.
+This repository's CI builds Linux with GCC (scripting enabled and disabled) and
+Clang (scripting disabled), and builds Windows with the default Visual Studio
+generator and scripting disabled.
 
 For an existing checkout, initialize the exact dependency versions with
 `git submodule update --init --recursive`. Third-party licenses remain in their

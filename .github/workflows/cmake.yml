@@ -4,10 +4,20 @@ on: [push, pull_request]
 
 jobs:
   build:
+    name: Linux ${{ matrix.cxx }} (scripting=${{ matrix.scripting }})
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        scripting: ['ON', 'OFF']
+        include:
+          - cc: gcc
+            cxx: g++
+            scripting: 'ON'
+          - cc: gcc
+            cxx: g++
+            scripting: 'OFF'
+          - cc: clang
+            cxx: clang++
+            scripting: 'OFF'
     steps:
       - uses: actions/checkout@v4
         with:
@@ -15,7 +25,10 @@ jobs:
       - name: Install build dependencies
         run: sudo apt-get update && sudo apt-get install -y libssl-dev openssl ninja-build
       - name: Configure
-        run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DFEILIB_ENABLE_SCRIPT=${{ matrix.scripting }}
+        run: >-
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+          -DCMAKE_C_COMPILER=${{ matrix.cc }} -DCMAKE_CXX_COMPILER=${{ matrix.cxx }}
+          -DFEILIB_ENABLE_SCRIPT=${{ matrix.scripting }}
       - name: Build
         run: cmake --build build --parallel 2
       - name: Test
