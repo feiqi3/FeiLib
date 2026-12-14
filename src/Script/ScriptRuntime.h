@@ -40,12 +40,12 @@ public:
     std::string consumeException() { return takeException(context_); }
 
 private:
-    static int interrupt(JSRuntime*, void* opaque);
+    static int interrupt(JSContext*, void* opaque);
     std::string takeException(JSContext* context);
     void drainJobs();
     static char* normalizeModule(JSContext*, const char*, const char*, void*);
     static JSModuleDef* loadDependency(JSContext*, const char*, void*);
-    static void rejection(JSContext*, JSValueConst, JSValueConst, JS_BOOL, void*);
+    static void rejection(JSContext*, JSValueConst, JSValueConst, bool, void*);
     JSRuntime* runtime_ = nullptr;
     JSContext* context_ = nullptr;
     std::thread::id owner_;

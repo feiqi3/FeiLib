@@ -1,8 +1,24 @@
 # QuickJS source
 
-Core engine files from `https://bellard.org/quickjs/quickjs-2026-06-04.tar.xz`.
-Archive SHA-256: `b376e839b322978313d929fd20663b11ba58b75df5a46c126dd19ea2fa70ad2a`.
+Core engine files from `https://github.com/quickjs-ng/quickjs`
+(quickjs-ng, a community fork with native MSVC/Windows support), version
+`0.18.0`.
 
-The upstream `VERSION` file is named `QUICKJS_VERSION.txt` here to avoid
-shadowing the C++ `<version>` header on case-insensitive filesystems.
-The standalone CLI and OS bindings are not included. See `LICENSE`.
+The standalone CLI and OS bindings (`quickjs-libc`, `qjs`, `qjsc`, tests) are
+not included. See `LICENSE`.
+
+## Windows builds
+
+The default Visual Studio build uses ClangCL for FeiLib and QuickJS.
+CMake queries clang-cl for the target compiler-rt builtins used by BigInt.
+Install the Visual Studio LLVM tools for this configuration.
+
+To use native MSVC instead, configure a separate build directory with an
+explicit toolset, for example `-G "Visual Studio 18 2026" -A x64 -T v145`
+and `-DFEILIB_ENABLE_SCRIPT=ON`. The native build does not link compiler-rt.
+
+## Local compatibility patch
+
+In quickjs.c, JS_ThrowOutOfMemory clears the uncatchable flag on its own
+exception so scripts can release buffers and recover under the same heap cap.
+Interrupts remain uncatchable. Verify with Script.MemoryLimit and Script.BinaryHttp.

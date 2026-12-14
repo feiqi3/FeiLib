@@ -49,7 +49,7 @@ bool item(JSContext* ctx,JSValueConst object,std::uint32_t index,JSValue value){
 
 bool FeiHttpBinding::httpOptions(JSContext* ctx,JSValueConst options,Fei::Http::ClientRequest& request,bool& binary){
     if(JS_IsUndefined(options))return true;
-    if(!JS_IsObject(options)||JS_IsFunction(ctx,options)||JS_IsArray(ctx,options))return type(ctx,"HTTP options must be an object");
+    if(!JS_IsObject(options)||JS_IsFunction(ctx,options)||JS_IsArray(options))return type(ctx,"HTTP options must be an object");
     Properties keys(ctx,options);if(!keys.valid)return false;
     if(keys.size>4)return type(ctx,"Unknown HTTP option");
     for(std::uint32_t i=0;i<keys.size;++i){
@@ -69,7 +69,7 @@ bool FeiHttpBinding::httpOptions(JSContext* ctx,JSValueConst options,Fei::Http::
     request.timeout=std::chrono::milliseconds(timeout);request.maxBodyBytes=static_cast<std::size_t>(bytes);
     Value headers(ctx,JS_GetPropertyStr(ctx,options,"headers"));if(JS_IsException(headers.value))return false;
     if(JS_IsUndefined(headers.value))return true;
-    if(!JS_IsObject(headers.value)||JS_IsFunction(ctx,headers.value)||JS_IsArray(ctx,headers.value))return type(ctx,"HTTP headers must be an object");
+    if(!JS_IsObject(headers.value)||JS_IsFunction(ctx,headers.value)||JS_IsArray(headers.value))return type(ctx,"HTTP headers must be an object");
     Properties fields(ctx,headers.value);if(!fields.valid)return false;
     if(fields.size>32)return range(ctx,"At most 32 request headers are allowed");
     std::size_t total=0;

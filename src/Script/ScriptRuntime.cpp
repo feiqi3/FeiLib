@@ -27,7 +27,7 @@ ScriptRuntime::~ScriptRuntime() {
     JS_FreeContext(context_);
     JS_FreeRuntime(runtime_);
 }
-void ScriptRuntime::rejection(JSContext* ctx, JSValueConst promise, JSValueConst reason, JS_BOOL handled, void* opaque) {
+void ScriptRuntime::rejection(JSContext* ctx, JSValueConst promise, JSValueConst reason, bool handled, void* opaque) {
     auto* self = static_cast<ScriptRuntime*>(opaque);
     void* key = JS_VALUE_GET_PTR(promise);
     auto it = self->rejections_.find(key);
@@ -109,7 +109,7 @@ void ScriptRuntime::loadModule(std::map<std::string, std::string> sources, const
     });
     checkUnhandled();
 }
-int ScriptRuntime::interrupt(JSRuntime*, void* opaque) {
+int ScriptRuntime::interrupt(JSContext*, void* opaque) {
     auto* self = static_cast<ScriptRuntime*>(opaque);
     return std::chrono::steady_clock::now() >= self->deadline_;
 }

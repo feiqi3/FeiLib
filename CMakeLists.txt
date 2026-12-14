@@ -45,7 +45,7 @@ if(FEILIB_ENABLE_SCRIPT)
 endif()
 
 # Use clang-cl toolset for FeiLib target (VS generator only)
-if(CMAKE_GENERATOR MATCHES "Visual Studio")
+if(CMAKE_GENERATOR MATCHES "Visual Studio" AND NOT CMAKE_GENERATOR_TOOLSET)
     set_target_properties(${PROJECT_NAME} PROPERTIES VS_PLATFORM_TOOLSET ClangCL)
 endif()
 
